@@ -9,5 +9,9 @@
     "skipLibCheck": true,
     "baseUrl": "."
   },
-  "include": ["src", "App.tsx"]
+  "include": [
+    "src",
+    "App.tsx"
+  ],
+  "extends": "expo/tsconfig.base"
 }

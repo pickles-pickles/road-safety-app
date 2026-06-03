@@ -1,17 +1,18 @@
 # 🚗 Driver Fatigue & Road Safety App
 
-A mobile-first safety system for recording driving trips, ingesting phone sensor telemetry, detecting risky driving patterns, and producing explainable fatigue and safety insights.
+A mobile-first safety system for recording trips, ingesting phone sensor telemetry, detecting risky driving patterns, and producing explainable fatigue and safety insights.
 
 ## 🧱 Stack
 
 ### 📱 Mobile
 
-- React Native
+- Expo + React Native
 - TypeScript
 - Redux Toolkit
-- MMKV local storage
-- GPS, accelerometer, and gyroscope sensor hooks
-- Push notification support
+- Expo Location
+- Expo Sensors
+- Expo Notifications
+- Local storage via Expo-friendly storage modules
 
 ### 🖥️ Backend
 
@@ -34,28 +35,22 @@ A mobile-first safety system for recording driving trips, ingesting phone sensor
 .
 ├── backend/
 │   ├── apps/
-│   │   ├── accounts/
-│   │   ├── analytics/
-│   │   ├── events/
-│   │   └── trips/
 │   ├── config/
 │   ├── manage.py
 │   └── requirements.txt
 ├── mobile/
 │   ├── src/
-│   │   ├── features/
-│   │   ├── sensors/
-│   │   ├── services/api/
-│   │   ├── storage/
-│   │   ├── store/
-│   │   └── telemetry/
 │   ├── App.tsx
+│   ├── app.json
+│   ├── babel.config.js
 │   └── package.json
 └── observability/
     ├── docker-compose.yml
     ├── prometheus.yml
     └── grafana/
 ```
+
+> ✅ The mobile app is Expo-first. You do **not** need `mobile/android/` or `mobile/ios/` for normal local development.
 
 ## ✅ Prerequisites
 
@@ -65,13 +60,139 @@ Install these first:
 - 🐍 Python 3.12+
 - 🟢 Node.js 20+
 - 📦 npm
-- 📱 React Native environment for Android or iOS
+- 🤖 Android Studio with Android SDK
+- ☕ Java JDK, bundled with Android Studio is fine
 
-For React Native native setup, follow the official environment guide for your platform:
+For the smoothest Expo setup:
+
+```powershell
+npm install --global expo
+```
+
+You can also use Expo through `npx` without installing it globally.
+
+## 🤖 Android Emulator Setup
+
+This project is set up to run through Expo on an Android emulator.
+
+When you run `npm run start` and press `a`, Expo uses Android tooling under the hood. Windows must be able to find:
+
+- Android SDK
+- `adb`
+- an Android emulator or connected Android device
+
+If you see this error:
 
 ```text
-https://reactnative.dev/docs/set-up-your-environment
+Failed to resolve the Android SDK path.
+'adb' is not recognized as an internal or external command
 ```
+
+### 1. Install Android Studio
+
+Install Android Studio, then open:
+
+```text
+Android Studio → Settings → Languages & Frameworks → Android SDK
+```
+
+Install:
+
+- Android SDK Platform
+- Android SDK Platform-Tools
+- Android SDK Build-Tools
+- Android Emulator
+- Android SDK Command-line Tools
+
+The default Windows SDK path is usually:
+
+```text
+C:\Users\<your-user>\AppData\Local\Android\Sdk
+```
+
+### 2. Set Android Environment Variables
+
+Set `ANDROID_HOME` and add Android tools to `Path` for the current terminal:
+
+```powershell
+$env:ANDROID_HOME="$env:LOCALAPPDATA\Android\Sdk"
+$env:Path="$env:ANDROID_HOME\platform-tools;$env:ANDROID_HOME\emulator;$env:Path"
+```
+
+To persist those values for future terminals:
+
+```powershell
+[Environment]::SetEnvironmentVariable("ANDROID_HOME", "$env:LOCALAPPDATA\Android\Sdk", "User")
+[Environment]::SetEnvironmentVariable("Path", "$env:LOCALAPPDATA\Android\Sdk\platform-tools;$env:LOCALAPPDATA\Android\Sdk\emulator;" + [Environment]::GetEnvironmentVariable("Path", "User"), "User")
+```
+
+Close and reopen PowerShell, then verify:
+
+```powershell
+adb version
+```
+
+### 3. Create an Emulator
+
+Open Android Studio:
+
+```text
+Tools → Device Manager → Create Device
+```
+
+Recommended starter emulator:
+
+```text
+Pixel 7 / Pixel 8
+API 35 or API 34
+x86_64 system image
+```
+
+Start the emulator from Android Studio once so it finishes first boot.
+
+### 4. Verify From This Project
+
+Run:
+
+```powershell
+cd mobile
+npm run android:doctor
+```
+
+You should see `adb version` and at least one available emulator.
+
+You can list emulators directly with:
+
+```powershell
+cd mobile
+npm run android:emulators
+```
+
+This project uses a script for emulator listing instead of calling `emulator` directly. That is intentional: `emulator -list-avds` only works when the Android SDK `emulator` folder is on your `Path`, while the project script can find it from `ANDROID_HOME`.
+
+### 5. Start Expo On The Emulator
+
+Start Expo:
+
+```powershell
+cd mobile
+npm run start
+```
+
+Then press:
+
+```text
+a
+```
+
+Or launch Android directly:
+
+```powershell
+cd mobile
+npm run android
+```
+
+This still does **not** require a checked-in `mobile/android/` folder. Expo uses the emulator through your installed Android SDK.
 
 ## 🐘 Database + Observability Setup
 
@@ -132,8 +253,6 @@ Run these after the database stack is up.
 
 ### 📦 Create and activate a virtual environment
 
-From the repository root:
-
 ```powershell
 cd backend
 python -m venv .venv
@@ -178,12 +297,95 @@ http://localhost:8000
 
 ### ⚙️ Start the Celery worker
 
-Open a second terminal:
+Open a second backend terminal:
 
 ```powershell
 cd backend
 .\.venv\Scripts\Activate.ps1
 celery -A config worker -l info
+```
+
+## 📱 Mobile Setup With Expo
+
+Run these from a new terminal.
+
+### 📥 Install mobile dependencies
+
+```powershell
+cd mobile
+npm install
+```
+
+### ▶️ Start Expo
+
+```powershell
+npm run start
+```
+
+This opens the Expo developer tools in your terminal. From there you can:
+
+- press `a` to open the Android emulator
+- press `i` to open iOS on macOS
+
+### 🤖 Start Android Through Expo
+
+```powershell
+cd mobile
+npm run android
+```
+
+This runs:
+
+```powershell
+expo start --android
+```
+
+It does **not** require a checked-in `android/` folder.
+
+It **does** require Android Studio, Android SDK, and `adb`.
+
+### 🍎 Start iOS Through Expo
+
+On macOS only:
+
+```bash
+cd mobile
+npm run ios
+```
+
+### 🌐 Start Web
+
+```powershell
+cd mobile
+npm run web
+```
+
+## 🔌 Mobile Backend URL
+
+The mobile API client currently points to:
+
+```text
+http://10.0.2.2:8000/api
+```
+
+Use this for the Android emulator.
+
+For Expo Go on a physical phone, change it to your computer's LAN IP address:
+
+```text
+http://YOUR_LAN_IP:8000/api
+```
+
+Example:
+
+```text
+http://192.168.1.25:8000/api
+```
+
+The file is:
+
+```text
+mobile/src/services/api/client.ts
 ```
 
 ## 📡 Backend API
@@ -217,61 +419,6 @@ celery -A config worker -l info
 | `GET` | `/api/trips/<trip_id>/summary` |
 | `GET` | `/api/user/safety-score` |
 
-## 📱 Mobile Setup
-
-Run these from a new terminal.
-
-### 📥 Install mobile dependencies
-
-```powershell
-cd mobile
-npm install
-```
-
-### ▶️ Start Metro
-
-```powershell
-npm run start
-```
-
-### 🤖 Run Android
-
-Open another terminal:
-
-```powershell
-cd mobile
-npm run android
-```
-
-### 🍎 Run iOS
-
-On macOS only:
-
-```bash
-cd mobile
-npm run ios
-```
-
-## 🔌 Mobile Backend URL
-
-The mobile API client currently points to:
-
-```text
-http://localhost:8000/api
-```
-
-For Android Emulator, you may need to change this to:
-
-```text
-http://10.0.2.2:8000/api
-```
-
-The file is:
-
-```text
-mobile/src/services/api/client.ts
-```
-
 ## 📊 Metrics
 
 The backend exposes Prometheus metrics at:
@@ -288,17 +435,9 @@ Implemented metric names:
 - `gps_accuracy_loss_total`
 - `fatigue_score_avg`
 
-Prometheus scrapes the backend using:
-
-```text
-observability/prometheus.yml
-```
-
 ## 🪵 Structured Logs
 
 Backend and mobile events use JSON-shaped structured logs.
-
-Example:
 
 ```json
 {
@@ -312,12 +451,14 @@ Example:
 
 ## 🧪 Quick Local Run Order
 
-Use this order for a clean local start:
+Start infrastructure:
 
 ```powershell
 cd observability
 docker compose up -d
 ```
+
+Start backend:
 
 ```powershell
 cd ..\backend
@@ -329,7 +470,7 @@ python manage.py migrate
 python manage.py runserver 0.0.0.0:8000
 ```
 
-In a second backend terminal:
+Start Celery in another terminal:
 
 ```powershell
 cd backend
@@ -337,7 +478,7 @@ cd backend
 celery -A config worker -l info
 ```
 
-In a mobile terminal:
+Start Expo:
 
 ```powershell
 cd mobile
@@ -345,7 +486,7 @@ npm install
 npm run start
 ```
 
-In another mobile terminal:
+Open Android through Expo:
 
 ```powershell
 cd mobile
@@ -355,11 +496,13 @@ npm run android
 ## 🧭 Current Implementation Status
 
 ✅ Project scaffold  
+✅ Expo-first mobile app  
 ✅ JWT auth endpoints  
 ✅ Trip start/end/history endpoints  
 ✅ Telemetry ingestion endpoint  
 ✅ Driving event ingestion endpoint  
 ✅ Rule-based driving event detection scaffold  
+✅ Expo sensor stream scaffold  
 ✅ Rule-based fatigue score task  
 ✅ Structured log events  
 ✅ Prometheus metric definitions  
@@ -367,8 +510,7 @@ npm run android
 
 ## 🚧 Next Implementation Steps
 
-1. Wire live GPS updates into the mobile trip service.
-2. Wire accelerometer and gyroscope subscriptions.
-3. Add background location permissions.
-4. Add push fatigue warnings.
-5. Add migrations and backend smoke tests.
+1. Wire Expo location polling into the active trip lifecycle.
+2. Add background location tasks with Expo Task Manager.
+3. Add Expo notification fatigue warnings.
+4. Add migrations and backend smoke tests.
