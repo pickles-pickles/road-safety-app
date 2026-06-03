@@ -1,0 +1,9 @@
+apiVersion: 1
+
+providers:
+  - name: Driver Safety
+    orgId: 1
+    folder: Driver Safety
+    type: file
+    options:
+      path: /var/lib/grafana/dashboards

@@ -1,0 +1,31 @@
+{
+  "title": "Driver Safety Overview",
+  "schemaVersion": 39,
+  "version": 1,
+  "panels": [
+    {
+      "type": "stat",
+      "title": "Trips Started",
+      "targets": [{"expr": "trip_started_total"}],
+      "gridPos": {"x": 0, "y": 0, "w": 6, "h": 4}
+    },
+    {
+      "type": "stat",
+      "title": "Hard Brakes",
+      "targets": [{"expr": "hard_brake_events_total"}],
+      "gridPos": {"x": 6, "y": 0, "w": 6, "h": 4}
+    },
+    {
+      "type": "stat",
+      "title": "GPS Accuracy Loss",
+      "targets": [{"expr": "gps_accuracy_loss_total"}],
+      "gridPos": {"x": 12, "y": 0, "w": 6, "h": 4}
+    },
+    {
+      "type": "stat",
+      "title": "Fatigue Score Avg",
+      "targets": [{"expr": "fatigue_score_avg"}],
+      "gridPos": {"x": 18, "y": 0, "w": 6, "h": 4}
+    }
+  ]
+}
