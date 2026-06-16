@@ -19,7 +19,8 @@ logger = logging.getLogger(__name__)
 
 class StartTripView(APIView):
     def post(self, request):
-        trip = Trip.objects.create(user=request.user)
+        trip = Trip.objects.create(user=request.user,  status=Trip.Status.ACTIVE,
+            started_at=timezone.now())
         TRIP_STARTED_TOTAL.inc()
         log_event(logger, "trip_started", trip_id=str(trip.id), user_id=request.user.id)
         print("trip id", trip.id)
@@ -37,6 +38,8 @@ class EndTripView(APIView):
         serializer.is_valid(raise_exception=True)
 
         trip_id = serializer.validated_data["trip_id"]
+        print("trip_id:", trip_id)
+        print("user:", request.user.id)
 
         try:
             trip = Trip.objects.get(
