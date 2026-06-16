@@ -7,3 +7,6 @@ class TripSerializer(serializers.ModelSerializer):
     class Meta:
         model = Trip
         fields = ("id", "started_at", "ended_at", "status")
+
+class EndTripRequestSerializer(serializers.Serializer):
+    trip_id = serializers.UUIDField()
